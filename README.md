@@ -2,36 +2,41 @@ Expense Tracker Application
 
 Project Overview
 
-The Expense Tracker is a Core Java-based application that helps users record, manage, and analyze their daily expenses.
+The Expense Tracker is a console-based application developed using Core Java. It helps users record, manage, filter and analyze their daily expenses.
 
 Features
 
 - Add new expenses
 - View all recorded expenses
 - Calculate total expenses
-- Category-wise expense tracking
+- View category-wise expenses
 - Filter expenses by date
 - Filter expenses by amount
 - Edit existing expenses
 - Delete expenses
-- Monthly expense reports
-- Category-wise expense reports
-- File-based data persistence
-- Input validation
+- Manage expense categories
+- Generate monthly expense reports
+- Generate category-wise reports
+- Store expense records for future use
 
 Technologies Used
 
 - Java
 - Object-Oriented Programming (OOP)
 - Java Collections Framework
-- File Handling
+- Java File Handling
 - VS Code
 
 Project Structure
 
-- "Expense.java" – Stores expense details.
-- "ExpenseTracker.java" – Contains application logic.
-- "expenses.dat" – Stores saved expense records.
+Expense-Tracker/
+│
+├── Expense.java
+├── ExpenseTracker.java
+├── expenses.dat
+├── categories.dat
+├── README.md
+└── .gitignore
 
 How to Run
 
@@ -45,6 +50,21 @@ javac Expense.java ExpenseTracker.java
 5. Run the application:
 
 java ExpenseTracker
+
+Application Menu
+
+1. Add Expense
+2. View All Expenses
+3. Calculate Total Expenses
+4. Category-Wise Expenses
+5. Filter Expenses by Date
+6. Filter Expense by Amount
+7. Edit Expense
+8. Delete Expense
+9. Category Management
+10. Monthly Expense Report
+11. Category-Wise Expense Report
+12. Exit
 
 Developer
 

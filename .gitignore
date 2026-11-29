@@ -1,3 +1,6 @@
 *.class
 expenses.dat
 .vscode/
+*.class
+*.dat
+.vscode/

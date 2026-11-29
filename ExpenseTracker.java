@@ -13,6 +13,9 @@ import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 public class ExpenseTracker {
+    static ArrayList<String> categories = new ArrayList<>();
+
+static final String CATEGORY_FILE = "categories.dat";
 
     static ArrayList<Expense> expenses = new ArrayList<>();
 
@@ -20,6 +23,7 @@ public class ExpenseTracker {
 
         Scanner sc = new Scanner(System.in);
         loadExpenses();
+        loadCategories();
         int choice;
 
         do {
@@ -34,6 +38,7 @@ public class ExpenseTracker {
             System.out.println("6. Filter Expense by Amount");
             System.out.println("7. Edit Expense");
             System.out.println("8. Delete Expense");
+            System.out.println("9. Category Management");
             System.out.println("10. Monthly Expense Report");
             System.out.println("11. Category-wise Expense Report");
             System.out.println("12. Exit");
@@ -74,7 +79,7 @@ public class ExpenseTracker {
                     break;
 
                 case 9:
-                    System.out.println("Thank you for using Expense Tracker!");
+                    categoryMenu(sc);
                     break;
                 case 10:
                     monthlyReport(sc);
@@ -102,8 +107,12 @@ public class ExpenseTracker {
         double amount = getValidAmount(sc);
         sc.nextLine();
 
-        System.out.print("Enter category: ");
-        String category = getValidText(sc,"Enter category:");
+        String category = selectCategory(sc);
+
+if (category == null) {
+    System.out.println("Expense not added.");
+    return;
+}
 
         System.out.print("Enter description: ");
         String description = getValidText(sc,"Enter description:");
@@ -246,8 +255,14 @@ public static void editExpense(Scanner sc) {
     expense.setAmount(getValidAmount(sc));
     sc.nextLine();
 
-    System.out.print("Enter new category: ");
-    expense.setCategory(getValidText(sc,"Enter new category:"));
+    System.out.println("\nSelect new category:");
+
+String newCategory = selectCategory(sc);
+
+if (newCategory != null) {
+    expense.setCategory(newCategory);
+    System.out.println("Category updated successfully!");
+}
 
     System.out.print("Enter new description: ");
     expense.setDescription(getValidText(sc,"Enter new Description:"));
@@ -329,10 +344,14 @@ public static void monthlyReport(Scanner sc) {
         System.out.println("No expenses available.");
         return;
     }
-
     System.out.print("Enter month (YYYY-MM): ");
-    String monthInput = sc.nextLine();
 
+String monthInput = sc.nextLine().trim();
+
+while (monthInput.isEmpty()) {
+    System.out.print("Please enter month (YYYY-MM): ");
+    monthInput = sc.nextLine().trim();
+}
     try {
         YearMonth selectedMonth =
             YearMonth.parse(monthInput);
@@ -431,40 +450,51 @@ public static double getValidAmount(Scanner sc) {
 
     while (true) {
 
-        System.out.print("Enter amount: ");
-
         try {
             double amount = Double.parseDouble(sc.nextLine());
 
-            if (amount > 0) {
-                return amount;
+            if (amount <= 0) {
+                System.out.println("Amount must be greater than zero!");
+                System.out.print("Enter amount again: ");
+                continue;
             }
 
-            System.out.println("Amount must be greater than zero!");
+            return amount;
 
         } catch (NumberFormatException e) {
 
-            System.out.println("Please enter a valid number!");
+            System.out.println("Invalid amount!");
+            System.out.print("Enter amount again: ");
         }
-    }
+}
 }
 public static String getValidDate(Scanner sc) {
 
+    DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                    .withResolverStyle(
+                            java.time.format.ResolverStyle.STRICT
+                    );
+
     while (true) {
 
-        System.out.print("Enter date (dd-MM-yyyy): ");
+        System.out.print("Enter date (DD-MM-YYYY): ");
 
-        String date = sc.nextLine();
+        String date = sc.nextLine().trim();
 
-        if (isValidDate(date)) {
+        try {
+            LocalDate.parse(date, formatter);
             return date;
-        }
 
-        System.out.println(
-            "Invalid date! Please enter a valid date."
-        );
+        } catch (DateTimeParseException e) {
+
+            System.out.println(
+                    "Invalid date! Please use DD-MM-YYYY."
+            );
+        }
     }
 }
+
 public static String getValidText(
         Scanner sc, String message) {
 
@@ -480,5 +510,260 @@ public static String getValidText(
 
         System.out.println("This field cannot be empty!");
     }
+}
+public static void saveCategories() {
+
+    try {
+        ObjectOutputStream output =
+            new ObjectOutputStream(
+                new FileOutputStream(CATEGORY_FILE)
+            );
+
+        output.writeObject(categories);
+        output.close();
+
+    } catch (IOException e) {
+        System.out.println("Error saving categories: "
+                + e.getMessage());
+    }
+}
+public static void loadCategories() {
+
+    File file = new File(CATEGORY_FILE);
+
+    if (!file.exists()) {
+
+        categories.add("Food");
+        categories.add("Travel");
+        categories.add("Shopping");
+        categories.add("Bills");
+        categories.add("Other");
+
+        saveCategories();
+        return;
+    }
+
+    try {
+        ObjectInputStream input =
+            new ObjectInputStream(
+                new FileInputStream(file)
+            );
+
+        ArrayList<String> savedCategories =
+            (ArrayList<String>) input.readObject();
+
+        categories.clear();
+        categories.addAll(savedCategories);
+
+        input.close();
+
+    } catch (IOException | ClassNotFoundException e) {
+        System.out.println("Error loading categories: "
+                + e.getMessage());
+    }
+}
+public static void addCategory(Scanner sc) {
+
+    String category =
+        getValidText(sc, "Enter new category: ");
+
+    for (String c : categories) {
+
+        if (c.equalsIgnoreCase(category)) {
+            System.out.println("Category already exists!");
+            return;
+        }
+    }
+
+    categories.add(category);
+    saveCategories();
+
+    System.out.println("Category added successfully!");
+}
+public static void viewCategories() {
+
+    System.out.println("\n===== EXPENSE CATEGORIES =====");
+
+    if (categories.isEmpty()) {
+        System.out.println("No categories available.");
+        return;
+    }
+
+    for (int i = 0; i < categories.size(); i++) {
+
+        System.out.println(
+            (i + 1) + ". " + categories.get(i)
+        );
+    }
+}
+public static void renameCategory(Scanner sc) {
+
+    viewCategories();
+
+    String oldName =
+        getValidText(sc, "Enter category to rename: ");
+
+    int index = -1;
+
+    for (int i = 0; i < categories.size(); i++) {
+
+        if (categories.get(i).equalsIgnoreCase(oldName)) {
+            index = i;
+            break;
+        }
+    }
+
+    if (index == -1) {
+        System.out.println("Category not found!");
+        return;
+    }
+
+    String newName =
+        getValidText(sc, "Enter new category name: ");
+
+    for (String c : categories) {
+        if (c.equalsIgnoreCase(newName)) {
+            System.out.println("Category already exists!");
+            return;
+        }
+    }
+
+    String oldCategory = categories.get(index);
+
+    categories.set(index, newName);
+
+    for (Expense expense : expenses) {
+
+        if (expense.getCategory().equalsIgnoreCase(oldCategory)) {
+            expense.setCategory(newName);
+        }
+    }
+
+    saveCategories();
+    saveExpenses();
+
+    System.out.println("Category renamed successfully!");
+}
+public static void deleteCategory(Scanner sc) {
+
+    viewCategories();
+
+    String name =
+        getValidText(sc, "Enter category to delete: ");
+
+    int index = -1;
+
+    for (int i = 0; i < categories.size(); i++) {
+
+        if (categories.get(i).equalsIgnoreCase(name)) {
+            index = i;
+            break;
+        }
+    }
+
+    if (index == -1) {
+        System.out.println("Category not found!");
+        return;
+    }
+
+    for (Expense expense : expenses) {
+
+        if (expense.getCategory().equalsIgnoreCase(
+                categories.get(index))) {
+
+            System.out.println(
+                "Cannot delete! This category has recorded expenses."
+            );
+            return;
+        }
+    }
+
+    categories.remove(index);
+    saveCategories();
+
+    System.out.println("Category deleted successfully!");
+}
+public static void categoryMenu(Scanner sc) {
+
+    int categoryChoice = 0;
+
+    do {
+
+        System.out.println("\n===== CATEGORY MANAGEMENT =====");
+        System.out.println("1. Add Category");
+        System.out.println("2. View Categories");
+        System.out.println("3. Rename Category");
+        System.out.println("4. Delete Category");
+        System.out.println("5. Back to Main Menu");
+
+        System.out.print("Enter your choice: ");
+
+        try {
+            categoryChoice =
+                Integer.parseInt(sc.nextLine());
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number!");
+            continue;
+        }
+
+        switch (categoryChoice) {
+
+            case 1:
+                addCategory(sc);
+                break;
+
+            case 2:
+                viewCategories();
+                break;
+
+            case 3:
+                renameCategory(sc);
+                break;
+
+            case 4:
+                deleteCategory(sc);
+                break;
+
+            case 5:
+                System.out.println("Returning to main menu...");
+                break;
+
+            default:
+                System.out.println("Invalid choice!");
+        }
+
+    } while (categoryChoice != 5);
+}
+public static String selectCategory(Scanner sc) {
+
+    if (categories.isEmpty()) {
+        System.out.println("No categories available!");
+        return null;
+    }
+
+    System.out.println("\n===== SELECT CATEGORY =====");
+
+    for (int i = 0; i < categories.size(); i++) {
+        System.out.println(
+            (i + 1) + ". " + categories.get(i)
+        );
+    }
+
+    System.out.print("Enter category number: ");
+
+    try {
+        int choice = Integer.parseInt(sc.nextLine());
+
+        if (choice >= 1 && choice <= categories.size()) {
+            return categories.get(choice - 1);
+        }
+
+    } catch (NumberFormatException e) {
+        System.out.println("Please enter a valid number!");
+    }
+
+    System.out.println("Invalid category selection!");
+    return null;
 }
 }
