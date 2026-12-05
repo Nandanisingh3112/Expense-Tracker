@@ -73,3 +73,28 @@ Nandani Singh
 Project Type
 
 Core Java Internship Project
+
+Week 2 Progress
+
+During Week 2 of my Core Java Internship, I continued developing my Expense Tracker Application.
+
+Progress:
+
+- Expense management functionality.
+- Expense categorization.
+- Expense filtering.
+- Monthly expense reports.
+- Improved input validation.
+- Debugging and testing.
+
+Technologies Used: Java, VS Code, File Handling.
+
+More improvements and features are in progress.
+
+Developer
+
+Nandani Singh
+
+Project Type
+
+Core Java Internship Project
